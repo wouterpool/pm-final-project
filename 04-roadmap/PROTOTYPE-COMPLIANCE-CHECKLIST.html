@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RouteLogic Compliance Checklist Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #2c2c2c;
+            line-height: 1.6;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .app-header {
+            background: #1a1a1a;
+            color: white;
+            padding: 16px 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header h2 {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .header-info {
+            font-size: 0.85em;
+            color: #aaa;
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            background: white;
+        }
+
+        /* Screen 1: Entry Point */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100%;
+            padding: 40px 20px;
+        }
+
+        .screen-entry {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .route-info {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .route-info .label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .stop-number {
+            font-size: 3em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin: 20px 0;
+        }
+
+        .stop-address {
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .vehicle-id {
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        .sensor-status {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 2px;
+            margin: 30px 0;
+            border-left: 3px solid #666;
+            text-align: center;
+        }
+
+        .sensor-status.ready {
+            border-left-color: #1a1a1a;
+            background: #e8e8e8;
+        }
+
+        .sensor-label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .sensor-message {
+            font-size: 1em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ddd;
+            border-top-color: #1a1a1a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .cta-button {
+            width: 100%;
+            padding: 18px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .cta-button.primary {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .cta-button.primary:hover:not(:disabled) {
+            background: #333;
+        }
+
+        .cta-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Screen 2: Compliance Form */
+        .screen-form {
+            max-width: 600px;
+            width: 100%;
+            padding-bottom: 100px;
+        }
+
+        .form-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .form-subtitle {
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .field-container {
+            position: relative;
+        }
+
+        .field-value {
+            background: #f8f8f8;
+            padding: 16px;
+            border-radius: 2px;
+            font-size: 1em;
+            color: #333;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .field-status {
+            font-size: 1.2em;
+            margin-left: 10px;
+        }
+
+        .field-status.ok {
+            color: #1a1a1a;
+        }
+
+        .field-status.warning {
+            color: #d1434d;
+        }
+
+        .field-override {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .field-override input {
+            margin-top: 8px;
+            padding: 10px;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            font-size: 0.9em;
+        }
+
+        .field-override input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: #fafafa;
+        }
+
+        .data-freshness {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: #1a1a1a;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .refresh-btn:hover {
+            color: #333;
+        }
+
+        .notes-section {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 2px;
+            margin-top: 30px;
+        }
+
+        .notes-label {
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            font-size: 0.9em;
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: white;
+        }
+
+        .form-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #ddd;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            gap: 10px;
+        }
+
+        .form-actions button {
+            flex: 1;
+            padding: 16px;
+            font-size: 0.95em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: all 0.2s ease;
+        }
+
+        .form-actions .cancel {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .form-actions .cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .form-actions .submit {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .form-actions .submit:hover:not(:disabled) {
+            background: #333;
+        }
+
+        .form-actions .submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .submit-status {
+            font-size: 0.85em;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Screen 3: Success */
+        .screen-success {
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .success-checkmark {
+            font-size: 80px;
+            color: #1a1a1a;
+            margin-bottom: 30px;
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .success-subtitle {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .success-timestamp {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        .auto-advance {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 30px;
+        }
+
+        .auto-advance .timer {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .success-button {
+            width: 100%;
+            padding: 16px;
+            font-size: 0.95em;
+            font-weight: 600;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 20px;
+        }
+
+        .success-button:hover {
+            background: #333;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-header h2 {
+                font-size: 1em;
+            }
+
+            .stop-number {
+                font-size: 2.5em;
+            }
+
+            .screen.active {
+                padding: 30px 15px;
+            }
+
+            .form-actions {
+                padding: 15px;
+            }
+
+            .form-actions button {
+                padding: 14px;
+                font-size: 0.9em;
+            }
+
+            .success-checkmark {
+                font-size: 60px;
+            }
+
+            .success-title {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="app-header">
+            <h2>RouteLogic Compliance</h2>
+            <div class="header-info">Pilot Account: Western Deliveries</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Screen 1: Entry Point -->
+            <div class="screen screen-entry active" id="screenEntry">
+                <div class="route-info">
+                    <div class="label">Current Stop</div>
+                    <div class="stop-number" id="currentStop">12</div>
+                    <div class="stop-address">1247 Elm Street, Portland, OR 97201</div>
+                    <div class="vehicle-id">Vehicle: VH-4521</div>
+                </div>
+
+                <div class="sensor-status ready" id="sensorStatus">
+                    <div class="sensor-label">Sensor Status</div>
+                    <div class="sensor-message">
+                        <span class="loading-spinner"></span>
+                        <span id="sensorMessage">Sensor data ready</span>
+                    </div>
+                </div>
+
+                <button class="cta-button primary" onclick="app.startCompliance()">Start Compliance Check</button>
+            </div>
+
+            <!-- Screen 2: Compliance Form -->
+            <div class="screen screen-form" id="screenForm">
+                <div class="form-title">Confirm Compliance</div>
+                <div class="form-subtitle">Review sensor data and confirm</div>
+
+                <!-- Vehicle Condition -->
+                <div class="form-group">
+                    <label class="form-label">Vehicle Condition</label>
+                    <div class="field-container">
+                        <div class="field-value">
+                            <span id="vehicleValue">Green / Normal</span>
+                            <span class="field-status ok">✓</span>
+                        </div>
+                        <div class="data-freshness">
+                            <span>Data as of <span id="freshness1">1 min ago</span></span>
+                        </div>
+                        <div class="field-override">
+                            <label>
+                                <input type="checkbox" id="overrideVehicle" onchange="app.toggleOverride('vehicle')">
+                                Override
+                            </label>
+                            <select id="vehicleOverride" style="display: none; width: 100%; margin-top: 8px; padding: 10px; border: 1px solid #ddd; border-radius: 2px;">
+                                <option>Green / Normal</option>
+                                <option>Yellow / Minor Issues</option>
+                                <option>Red / Major Issues</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="form-group">
+                    <label class="form-label">Temperature</label>
+                    <div class="field-container">
+                        <div class="field-value" id="tempField">
+                            <span id="tempValue">72°F</span>
+                            <span class="field-status ok">✓</span>
+                        </div>
+                        <div class="data-freshness">
+                            <span>Data as of <span id="freshness2">1 min ago</span></span>
+                        </div>
+                        <div class="field-override">
+                            <label>
+                                <input type="checkbox" id="overrideTemp" onchange="app.toggleOverride('temp')">
+                                Override
+                            </label>
+                            <input type="text" id="tempOverride" placeholder="Enter temperature (°F)" style="display: none;" onchange="app.updateFormState()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Count -->
+                <div class="form-group">
+                    <label class="form-label">Delivery Count</label>
+                    <div class="field-container">
+                        <div class="field-value">
+                            <span id="countValue">24 packages confirmed</span>
+                            <span class="field-status ok">✓</span>
+                        </div>
+                        <div class="data-freshness">
+                            <span>Data as of <span id="freshness3">1 min ago</span></span>
+                            <button class="refresh-btn" onclick="app.refreshSensorData()">Refresh Data</button>
+                        </div>
+                        <div class="field-override">
+                            <label>
+                                <input type="checkbox" id="overrideCount" onchange="app.toggleOverride('count')">
+                                Override
+                            </label>
+                            <input type="text" id="countOverride" placeholder="Enter package count" style="display: none;" onchange="app.updateFormState()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="notes-section">
+                    <label class="notes-label">Additional Notes (Optional)</label>
+                    <textarea class="notes-input" id="notes" placeholder="Any issues with this stop? (optional)" onchange="app.updateFormState()"></textarea>
+                </div>
+            </div>
+
+            <!-- Screen 3: Success -->
+            <div class="screen screen-success" id="screenSuccess">
+                <div class="success-checkmark">✓</div>
+                <div class="success-title">Compliance Complete</div>
+                <div class="success-subtitle">Submission recorded</div>
+                <div class="success-timestamp" id="successTimestamp">Submitted at 2:45 PM</div>
+
+                <div class="auto-advance">
+                    Moving to next delivery in <span class="timer" id="autoAdvanceTimer">2</span>…
+                </div>
+
+                <button class="success-button" onclick="app.nextDelivery()">Continue to Next Delivery</button>
+            </div>
+        </div>
+
+        <!-- Form Actions (Fixed at Bottom) -->
+        <div class="form-actions" id="formActions" style="display: none;">
+            <button class="cancel" onclick="app.cancelForm()">Cancel</button>
+            <button class="submit" id="submitBtn" onclick="app.submitCompliance()" disabled>Complete & Confirm</button>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const app = {
+            currentScreen: 'entry',
+            currentStop: 12,
+            totalStops: 40,
+            sensorReady: false,
+            formState: {
+                vehicle: { value: 'Green / Normal', overridden: false },
+                temp: { value: '72°F', overridden: false, inRange: true },
+                count: { value: '24 packages confirmed', overridden: false }
+            },
+            overrideChecks: {
+                vehicle: false,
+                temp: false,
+                count: false
+            },
+            autoAdvanceTimer: null,
+
+            // Show screen
+            showScreen: function(screenName) {
+                document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+                document.getElementById('screen' + screenName.charAt(0).toUpperCase() + screenName.slice(1)).classList.add('active');
+                this.currentScreen = screenName;
+
+                if (screenName === 'form') {
+                    document.getElementById('formActions').style.display = 'flex';
+                } else {
+                    document.getElementById('formActions').style.display = 'none';
+                }
+            },
+
+            // Start compliance check
+            startCompliance: function() {
+                // Simulate sensor loading
+                const spinner = document.querySelector('.loading-spinner');
+                spinner.style.display = 'inline-block';
+                document.getElementById('sensorMessage').textContent = 'Fetching sensor data…';
+
+                setTimeout(() => {
+                    document.getElementById('sensorStatus').classList.add('ready');
+                    document.getElementById('sensorMessage').innerHTML = '<strong>Sensor data ready</strong>';
+                    spinner.style.display = 'none';
+                    this.sensorReady = true;
+                }, 1200);
+
+                // After sensor ready, show form
+                setTimeout(() => {
+                    this.showScreen('form');
+                }, 1500);
+            },
+
+            // Toggle override for a field
+            toggleOverride: function(field) {
+                const checkbox = document.getElementById('override' + field.charAt(0).toUpperCase() + field.slice(1));
+                const input = document.getElementById(field.charAt(0).toUpperCase() + field.slice(1).toLowerCase() + 'Override');
+
+                if (checkbox.checked) {
+                    input.style.display = 'block';
+                    input.focus();
+                    this.overrideChecks[field] = true;
+                    this.formState[field].overridden = true;
+                } else {
+                    input.style.display = 'none';
+                    this.overrideChecks[field] = false;
+                    this.formState[field].overridden = false;
+                }
+
+                this.updateFormState();
+            },
+
+            // Refresh sensor data
+            refreshSensorData: function() {
+                // Simulate refresh
+                document.querySelectorAll('[id^="freshness"]').forEach(el => {
+                    el.textContent = 'just now';
+                });
+            },
+
+            // Update form state and validate
+            updateFormState: function() {
+                let isValid = true;
+
+                // Vehicle override
+                if (this.overrideChecks.vehicle) {
+                    const val = document.getElementById('vehicleOverride').value;
+                    if (!val) isValid = false;
+                }
+
+                // Temp override
+                if (this.overrideChecks.temp) {
+                    const val = document.getElementById('tempOverride').value;
+                    if (!val || isNaN(val)) isValid = false;
+                }
+
+                // Count override
+                if (this.overrideChecks.count) {
+                    const val = document.getElementById('countOverride').value;
+                    if (!val || isNaN(val)) isValid = false;
+                }
+
+                document.getElementById('submitBtn').disabled = !isValid;
+            },
+
+            // Submit compliance
+            submitCompliance: function() {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting…';
+
+                // Simulate submission
+                setTimeout(() => {
+                    // Show success screen
+                    this.showScreen('success');
+
+                    // Set timestamp
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    document.getElementById('successTimestamp').textContent = `Submitted at ${timeStr}`;
+
+                    // Auto-advance timer
+                    let countdown = 2;
+                    document.getElementById('autoAdvanceTimer').textContent = countdown;
+                    this.autoAdvanceTimer = setInterval(() => {
+                        countdown--;
+                        if (countdown > 0) {
+                            document.getElementById('autoAdvanceTimer').textContent = countdown;
+                        } else {
+                            clearInterval(this.autoAdvanceTimer);
+                            this.nextDelivery();
+                        }
+                    }, 1000);
+
+                    submitBtn.textContent = 'Complete & Confirm';
+                }, 1200);
+            },
+
+            // Cancel form
+            cancelForm: function() {
+                if (confirm('Compliance not submitted. Cancel?')) {
+                    this.showScreen('entry');
+                    this.resetForm();
+                }
+            },
+
+            // Reset form
+            resetForm: function() {
+                document.getElementById('overrideVehicle').checked = false;
+                document.getElementById('overrideTemp').checked = false;
+                document.getElementById('overrideCount').checked = false;
+                document.getElementById('vehicleOverride').style.display = 'none';
+                document.getElementById('tempOverride').style.display = 'none';
+                document.getElementById('countOverride').style.display = 'none';
+                document.getElementById('notes').value = '';
+                document.getElementById('submitBtn').disabled = true;
+                this.overrideChecks = { vehicle: false, temp: false, count: false };
+            },
+
+            // Next delivery
+            nextDelivery: function() {
+                clearInterval(this.autoAdvanceTimer);
+
+                if (this.currentStop < this.totalStops) {
+                    this.currentStop++;
+                    document.getElementById('currentStop').textContent = this.currentStop;
+                    this.resetForm();
+                    this.showScreen('entry');
+                    
+                    // Simulate sensor status for next stop
+                    document.getElementById('sensorStatus').classList.remove('ready');
+                    document.getElementById('sensorMessage').innerHTML = '<span class="loading-spinner"></span><span>Waiting for sensor data…</span>';
+                    
+                    setTimeout(() => {
+                        document.getElementById('sensorStatus').classList.add('ready');
+                        document.getElementById('sensorMessage').innerHTML = '<strong>Sensor data ready</strong>';
+                    }, 800);
+                } else {
+                    // End of route
+                    this.showScreen('entry');
+                    document.getElementById('currentStop').textContent = '1';
+                    this.currentStop = 1;
+                    alert('Route complete! All 40 stops finished.');
+                }
+            }
+        };
+
+        // Initialize
+        window.addEventListener('load', function() {
+            app.showScreen('entry');
+            // Simulate initial sensor ready
+            setTimeout(() => {
+                document.getElementById('sensorStatus').classList.add('ready');
+                document.getElementById('sensorMessage').innerHTML = '<strong>Sensor data ready</strong>';
+                document.querySelector('.loading-spinner').style.display = 'none';
+            }, 500);
+        });
+    </script>
+</body>
+</html>

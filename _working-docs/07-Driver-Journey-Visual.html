@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RouteLogic Velocity: Driver Future State Journey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Ikea Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f8f8f8;
+            color: #1a1a1a;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 50px;
+            border-bottom: 3px solid #0051BA;
+            padding-bottom: 30px;
+        }
+
+        .ikea-logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #0051BA;
+            background: #FFCC00;
+            padding: 8px 12px;
+            border-radius: 2px;
+            letter-spacing: 1px;
+        }
+
+        .header-content h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0051BA;
+            margin-bottom: 8px;
+        }
+
+        .header-content p {
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .header-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f8f8;
+            border-left: 5px solid #0051BA;
+        }
+
+        .info-block h3 {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #0051BA;
+            margin-bottom: 10px;
+        }
+
+        .info-block p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .timeline-container {
+            margin-bottom: 60px;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(to right, #0051BA 0%, #0051BA 25%, #FFCC00 25%, #FFCC00 50%, #0051BA 50%, #0051BA 75%, #FFCC00 75%, #FFCC00 100%);
+            z-index: 0;
+        }
+
+        .stage-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 30px;
+        }
+
+        .stage-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 15px;
+            background: #0051BA;
+        }
+
+        .stage-number:nth-child(1) {
+            background: #0051BA;
+        }
+
+        .timeline > :nth-child(2) .stage-number {
+            background: #FFCC00;
+            color: #0051BA;
+        }
+
+        .timeline > :nth-child(3) .stage-number {
+            background: #0051BA;
+        }
+
+        .timeline > :nth-child(4) .stage-number {
+            background: #FFCC00;
+            color: #0051BA;
+        }
+
+        .stage-time {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .stages {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stage {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 25px;
+            border-top: 4px solid #0051BA;
+        }
+
+        .stage:nth-child(2) {
+            border-top-color: #FFCC00;
+        }
+
+        .stage:nth-child(3) {
+            border-top-color: #0051BA;
+        }
+
+        .stage:nth-child(4) {
+            border-top-color: #FFCC00;
+        }
+
+        .stage-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0051BA;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #0051BA;
+            margin-bottom: 8px;
+        }
+
+        .section-content {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .pain-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #FFCC00;
+            color: #0051BA;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 2px;
+        }
+
+        .benefits-section {
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 3px solid #0051BA;
+        }
+
+        .benefits-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0051BA;
+            margin-bottom: 30px;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .benefit-card {
+            padding: 25px;
+            border-left: 5px solid #FFCC00;
+            background: white;
+            border: 1px solid #e0e0e0;
+        }
+
+        .benefit-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0051BA;
+            margin-bottom: 12px;
+        }
+
+        .benefit-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0051BA;
+            margin-bottom: 15px;
+        }
+
+        .benefit-text {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #999;
+        }
+
+        @media (max-width: 1024px) {
+            .header-info {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline,
+            .stages {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .benefits-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .timeline::before {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .timeline,
+            .stages,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content h1 {
+                font-size: 28px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="ikea-logo">IKEA</div>
+            <div class="header-content">
+                <h1>Velocity: Future-State Driver Journey</h1>
+                <p>No calls, no texts, no paper. How a driver's day changes when RouteLogic is the fastest tool for everyday work.</p>
+            </div>
+        </div>
+
+        <!-- PERSONA / GOAL / WORKAROUND INFO -->
+        <div class="header-info">
+            <div class="info-block">
+                <h3>PERSONA</h3>
+                <p>A driver with 40+ stops a day, often in weak-signal areas, who receives Dana's reassignments.</p>
+            </div>
+            <div class="info-block">
+                <h3>GOAL</h3>
+                <p>Follow an accurate, live route and log each stop fast, without calling the office.</p>
+            </div>
+            <div class="info-block">
+                <h3>WORKAROUND REPLACED</h3>
+                <p>WhatsApp texts and calls to dispatch, plus a paper manifest "in case the app dies".</p>
+            </div>
+        </div>
+
+        <!-- TIMELINE SECTION -->
+        <div class="timeline-container">
+            <div class="timeline">
+                <!-- Stage 1 -->
+                <div class="stage-header">
+                    <div class="stage-number">1</div>
+                    <div class="stage-time">Depot · 07:30</div>
+                </div>
+
+                <!-- Stage 2 -->
+                <div class="stage-header">
+                    <div class="stage-number">2</div>
+                    <div class="stage-time">Mid-route · 10:40</div>
+                </div>
+
+                <!-- Stage 3 -->
+                <div class="stage-header">
+                    <div class="stage-number">3</div>
+                    <div class="stage-time">Every stop · 40+ a day</div>
+                </div>
+
+                <!-- Stage 4 -->
+                <div class="stage-header">
+                    <div class="stage-number">4</div>
+                    <div class="stage-time">Weak signal · end of day</div>
+                </div>
+            </div>
+
+            <!-- STAGE CARDS -->
+            <div class="stages">
+                <!-- STAGE 1: Load & Go -->
+                <div class="stage">
+                    <div class="stage-name">Load & Go</div>
+
+                    <div class="section">
+                        <div class="section-title">User Action</div>
+                        <div class="section-content">
+                            Opens Velocity at the depot → full route downloads and works offline.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Internal State</div>
+                        <div class="section-content">
+                            "I'm ready" → confident enough to leave the paper manifest behind.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Pain Point Addressed</div>
+                        <div class="pain-badges">
+                            <span class="badge">UXR-12</span>
+                            <span class="badge">BUG-2050</span>
+                        </div>
+                        <div class="section-content" style="margin-top: 10px;">
+                            From the app goes → offline route removes the paper fallback.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE 2: Get Rerouted -->
+                <div class="stage">
+                    <div class="stage-name">Get Rerouted</div>
+
+                    <div class="section">
+                        <div class="section-title">User Action</div>
+                        <div class="section-content">
+                            Gets a push alert and haptic buzz → sees the new stop instantly.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Internal State</div>
+                        <div class="section-content">
+                            "The app already knows" → trusts the route, no call needed.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Pain Point Addressed</div>
+                        <div class="pain-badges">
+                            <span class="badge">BUG-2044</span>
+                            <span class="badge">UXR-02</span>
+                        </div>
+                        <div class="section-content" style="margin-top: 10px;">
+                            Late, silent reassignments → alert in seconds, not 8–15 minutes.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE 3: Deliver in One Tap -->
+                <div class="stage">
+                    <div class="stage-name">Deliver in One Tap</div>
+
+                    <div class="section">
+                        <div class="section-title">User Action</div>
+                        <div class="section-content">
+                            Taps one "Delivered" button on the stop card → logged one-handed.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Internal State</div>
+                        <div class="section-content">
+                            "That was quick" → keeps momentum across 40+ stops.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Pain Point Addressed</div>
+                        <div class="pain-badges">
+                            <span class="badge">BUG-2055</span>
+                            <span class="badge">UXR-01</span>
+                        </div>
+                        <div class="section-content" style="margin-top: 10px;">
+                            3 taps across 3 screens → one tap, one screen.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE 4: Sync & Close -->
+                <div class="stage">
+                    <div class="stage-name">Sync & Close</div>
+
+                    <div class="section">
+                        <div class="section-title">User Action</div>
+                        <div class="section-content">
+                            Keeps tapping offline → updates queue and sync automatically on reconnect.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Internal State</div>
+                        <div class="section-content">
+                            "Nothing left to report" → ends the shift without texting dispatch.
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Pain Point Addressed</div>
+                        <div class="pain-badges">
+                            <span class="badge">BUG-2072</span>
+                            <span class="badge">UXR-09</span>
+                        </div>
+                        <div class="section-content" style="margin-top: 10px;">
+                            Stale board → Dana sees true status without re-keying.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPETITIVE ADVANTAGES -->
+        <div class="benefits-section">
+            <div class="benefits-title">Competitive advantages over the manual workaround (WhatsApp + phone + paper)</div>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-number">1</div>
+                    <div class="benefit-title">Single source of truth</div>
+                    <div class="benefit-text">
+                        Every reroute and delivery is recorded → no re-keying, full audit trail.
+                    </div>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-number">2</div>
+                    <div class="benefit-title">Faster than a text</div>
+                    <div class="benefit-text">
+                        One tap beats typing a WhatsApp message → driver keeps both hands busy.
+                    </div>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-number">3</div>
+                    <div class="benefit-title">Works with weak signal</div>
+                    <div class="benefit-text">
+                        Offline queue syncs later → no lost messages, no paper manifest.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            Sources: problem-hook.md, competitive-and-journey.md, ai-synthesis.md. Stage 1 and offline sync are design assumptions, not research findings.
+        </div>
+    </div>
+</body>
+</html>

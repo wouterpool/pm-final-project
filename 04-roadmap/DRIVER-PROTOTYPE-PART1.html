@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RouteLogic Driver Delivery App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #2c2c2c;
+            line-height: 1.6;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+            background: white;
+        }
+
+        /* Header */
+        .app-header {
+            background: #1a1a1a;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            font-size: 0.9em;
+        }
+
+        .header-left {
+            font-weight: 600;
+        }
+
+        .header-right {
+            color: #aaa;
+            font-size: 0.85em;
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screen 1: Route Home */
+        .screen-route-home {
+            padding: 20px;
+            background: white;
+        }
+
+        .route-header {
+            margin-bottom: 25px;
+        }
+
+        .route-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .route-info {
+            font-size: 0.85em;
+            color: #666;
+            display: flex;
+            gap: 20px;
+        }
+
+        .route-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .route-stops-timeline {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding-bottom: 15px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .route-stops-timeline::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .route-stops-timeline::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .route-stops-timeline::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 2px;
+        }
+
+        .stop-card {
+            flex-shrink: 0;
+            width: 140px;
+            padding: 15px;
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .stop-card:hover {
+            border-color: #999;
+            background: #f0f0f0;
+        }
+
+        .stop-card.current {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .stop-card.completed {
+            background: #e8e8e8;
+            opacity: 0.6;
+        }
+
+        .stop-number {
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        .stop-address {
+            font-size: 0.75em;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .stop-status {
+            font-size: 0.65em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        .stop-card.completed .stop-status {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        /* Screen 2: Delivery Details (50/50 Split) */
+        .screen-delivery-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            height: 100%;
+        }
+
+        .delivery-map {
+            background: #e8e8e8;
+            position: relative;
+            overflow: hidden;
+            border-right: 1px solid #ddd;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            color: #666;
+            font-size: 0.85em;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .map-marker {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .delivery-stops-list {
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stops-list-title {
+            font-size: 0.85em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            margin-bottom: 10px;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 10px 0;
+        }
+
+        .stop-item {
+            padding: 15px;
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .stop-item:hover {
+            border-color: #999;
+            background: #f0f0f0;
+        }
+
+        .stop-item.next {
+            background: white;
+            border: 2px solid #1a1a1a;
+        }
+
+        .stop-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .stop-item-address {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #1a1a1a;
+            flex: 1;
+        }
+
+        .stop-item-status {
+            font-size: 0.65em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 6px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+
+        .stop-item.next .stop-item-status {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .stop-item-details {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .stop-item-time {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .stop-item-time.late {
+            color: #d1434d;
+        }
+
+        .stop-item-time.ontime {
+            color: #1a1a1a;
+        }
+
+        .stop-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stop-item-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-remove {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-remove:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-confirm {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: #333;
+        }
+
+        /* Screen 3: Delivery Actions (Full Screen) */
+        .screen-delivery-full {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .delivery-full-header {
+            margin-bottom: 30px;
+        }
+
+        .delivery-full-address {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .delivery-full-customer {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .delivery-full-instructions {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 2px;
+            margin-bottom: 25px;
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.6;
+            border-left: 3px solid #1a1a1a;
+        }
+
+        .delivery-full-status {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+        }
+
+        .delivery-full-status.success {
+            color: #1a1a1a;
+        }
+
+        .delivery-full-status.failed {
+            color: #d1434d;
+        }
+
+        .outcome-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .outcome-option {
+            padding: 15px;
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .outcome-option:hover {
+            border-color: #1a1a1a;
+            background: white;
+        }
+
+        .outcome-option.selected {
+            border-color: #1a1a1a;
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .outcome-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .outcome-actions button {
+            flex: 1;
+            padding: 14px;
+            font-size: 0.85em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #333;
+        }
+
+        /* Modal for Remove Reason */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 414px;
+            border-radius: 20px 20px 0 0;
+            padding: 25px;
+            max-height: 80vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-option {
+            padding: 15px;
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .modal-option:hover {
+            border-color: #1a1a1a;
+        }
+
+        .modal-option.selected {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .modal-cancel {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-confirm {
+            background: #d1434d;
+            color: white;
+        }
+
+        .modal-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="app-header">
+            <div class="header-left">RouteLogic Driver</div>
+            <div class="header-right">Today · 40 stops</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Screen 1: Route Home -->
+            <div class="screen screen-route-home active" id="screenRouteHome">
+                <div class="route-header">
+                    <div class="route-title">Your Route Today</div>
+                    <div class="route-info">
+                        <div class="route-item">
+                            <span>12 / 40 completed</span>
+                        </div>
+                        <div class="route-item">
+                            <span>On time</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="route-stops-timeline" id="stopsTimeline">
+                    <!-- Stops will be generated by JS -->
+                </div>
+            </div>
+
+            <!-- Screen 2: Delivery Split View -->
+            <div class="screen screen-delivery-split" id="screenDeliverySplit">
+                <div class="delivery-map">
+                    <div class="map-placeholder">
+                        <div class="map-marker">📍</div>
+                        <div>Map View</div>
+                        <div style="font-size: 0.75em; margin-top: 10px;">Driver location → Customer location</div>
+                    </div>
+                </div>
+
+                <div class="delivery-stops-list" id="stopsList">
+                    <!-- Stops list will be generated by JS -->
+                </div>
+            </div>
+
+            <!-- Screen 3: Delivery Full -->
+            <div class="screen screen-delivery-full" id="screenDeliveryFull">
+                <div class="delivery-full-header">
+                    <div class="delivery-full-address" id="fullAddress">1247 Elm Street, Portland, OR 97201</div>
+                    <div class="delivery-full-customer">Customer: John Smith</div>
+                    <div class="delivery-full-instructions" id="instructions">Leave at front door. Ring doorbell twice.</div>
+                </div>
+
+                <div class="delivery-full-status" id="deliveryStatus">Delivery Status</div>
+
+                <div id="outcomeContainer" style="width: 100%; max-width: 400px;">
+                    <!-- Outcome options will be generated by JS -->
+                </div>
+
+                <div class="outcome-actions">
+                    <button class="btn-back" onclick="app.backFromDelivery()">Back</button>
+                    <button class="btn-next" id="confirmOutcomeBtn" onclick="app.confirmOutcome()" disabled>Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Remove Reason -->
+    <div class="modal" id="removeReasonModal">
+        <div class="modal-content">
+            <div class="modal-title">Why are you skipping this delivery?</div>
+            <div class="modal-options" id="removeReasons">
+                <!-- Options generated by JS -->
+            </div>
+            <div class="modal-actions">
+                <button class="modal-cancel" onclick="app.closeRemoveModal()">Cancel</button>
+                <button class="modal-confirm" id="confirmRemoveBtn" onclick="app.confirmRemove()" disabled>Skip & Move On</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            currentStopIndex: 0,
+            completedStops: [],
+            selectedOutcome: null,
+            selectedRemoveReason: null,
+            
+            stops: [
+                { id: 1, address: '1247 Elm Street, Portland, OR 97201', customer: 'John Smith', packages: 2, instructions: 'Leave at front door. Ring doorbell twice.', distance: '0.5 mi', eta: '2:45 PM', status: 'now' },
+                { id: 2, address: '2341 Oak Avenue, Portland, OR 97202', customer: 'Sarah Johnson', packages: 1, instructions: 'Hand to customer only.', distance: '2.3 mi', eta: '3:15 PM', status: 'next', onTime: true },
+                { id: 3, address: '5678 Pine Road, Portland, OR 97203', customer: 'Michael Chen', packages: 3, instructions: 'Requires signature.', distance: '4.1 mi', eta: '3:50 PM', status: 'later', onTime: true },
+                { id: 4, address: '9012 Maple Lane, Portland, OR 97204', customer: 'Emma Wilson', packages: 1, instructions: 'No special instructions.', distance: '6.2 mi', eta: '4:20 PM', status: 'later', onTime: false },
+                { id: 5, address: '3456 Cedar Street, Portland, OR 97205', customer: 'David Brown', packages: 2, instructions: 'Ring bell multiple times.', distance: '8.5 mi', eta: '5:00 PM', status: 'later', onTime: false },
+            ],
+
+            removeReasons: [
+                'Address not found',
+                'Customer not available',
+                'Traffic / Cannot reach on time',
+                'Vehicle issue',
+                'Other'
+            ],
+
+            successOutcomes: [
+                'Handed to customer',
+                'Left at front door',
+                'Left at neighbor',
+                'Left at reception'
+            ],
+
+            failedOutcomes: [
+                'Customer not home',
+                'Address incorrect',
+                'Package damaged',
+                'Customer refused',
+                'Access denied'
+            ],
+
+            init: function() {
+                this.renderRouteHome();
+            },
+
+            renderRouteHome: function() {
+                const timeline = document.getElementById('stopsTimeline');
+                timeline.innerHTML = this.stops.map((stop, idx) => `
+                    <div class="stop-card ${idx === 0 ? 'current' : ''} ${this.completedStops.includes(idx) ? 'completed' : ''}" onclick="app.goToDelivery(${idx})">
+                        <div class="stop-number">Stop ${stop.id}</div>
+                        <div class="stop-address">${stop.address.split(',')[0]}</div>
+                        <div class="stop-status">${idx === 0 ? 'Now' : 'Next'}</div>
+                    </div>
+                `).join('');
+            },
+
+            renderStopsList: function() {
+                const list = document.getElementById('stopsList');
+                list.innerHTML = `<div class="stops-list-title">Upcoming Stops</div>` + this.stops.slice(this.currentStopIndex).map((stop, idx) => `
+                    <div class="stop-item ${idx === 0 ? 'next' : ''}">
+                        <div class="stop-item-header">
+                            <div class="stop-item-address">${stop.address}</div>
+                            <div class="stop-item-status">${idx === 0 ? 'Next' : 'Later'}</div>
+                        </div>
+                        <div class="stop-item-details">
+                            <strong>${stop.customer}</strong> • ${stop.packages} package${stop.packages > 1 ? 's' : ''}<br>
+                            Distance: ${stop.distance}
+                        </div>
+                        <div class="stop-item-time ${stop.onTime ? 'ontime' : 'late'}">
+                            ETA: ${stop.eta} ${!stop.onTime ? '(Late)' : ''}
+                        </div>
+                        ${idx === 0 ? `
+                            <div class="stop-item-actions">
+                                <button class="btn-remove" onclick="app.openRemoveModal()">Remove</button>
+                                <button class="btn-confirm" onclick="app.goToDeliveryFull()">Confirm</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            },
+
+            renderOutcomeOptions: function(isSuccess) {
+                const container = document.getElementById('outcomeContainer');
+                const outcomes = isSuccess ? this.successOutcomes : this.failedOutcomes;
+                const status = isSuccess ? 'Success' : 'Failed';
+                
+                document.getElementById('deliveryStatus').textContent = status;
+                document.getElementById('deliveryStatus').className = `delivery-full-status ${isSuccess ? 'success' : 'failed'}`;
+                
+                container.innerHTML = `
+                    <div class="outcome-options">
+                        ${outcomes.map((outcome, idx) => `
+                            <div class="outcome-option" onclick="app.selectOutcome('${outcome}', this)">
+                                ${outcome}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            showScreen: function(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+            },
+
+            goToDelivery: function(idx) {
+                this.currentStopIndex = idx;
+                this.renderStopsList();
+                this.showScreen('screenDeliverySplit');
+            },
+
+            goToDeliveryFull: function() {
+                const stop = this.stops[this.currentStopIndex];
+                document.getElementById('fullAddress').textContent = stop.address;
+                document.getElementById('instructions').textContent = stop.instructions;
+                
+                // Randomly show success or failed
+                const isSuccess = Math.random() > 0.3;
+                this.renderOutcomeOptions(isSuccess);
+                
+                this.showScreen('screenDeliveryFull');
+            },
+
+            openRemoveModal: function() {
+                const modal = document.getElementById('removeReasonModal');
+                const reasons = document.getElementById('removeReasons');
+                reasons.innerHTML = this.removeReasons.map(reason => `
+                    <div class="modal-option" onclick="app.selectRemoveReason('${reason}', this)">
+                        ${reason}
+                    </div>
+                `).join('');
+                modal.classList.add('active');
+            },
+
+            closeRemoveModal: function() {
+                document.getElementById('removeReasonModal').classList.remove('active');
+                this.selectedRemoveReason = null;
+            },
+
+            selectRemoveReason: function(reason, el) {
+                document.querySelectorAll('.modal-option').forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+                this.selectedRemoveReason = reason;
+                document.getElementById('confirmRemoveBtn').disabled = false;
+            },
+
+            confirmRemove: function() {
+                this.completedStops.push(this.currentStopIndex);
+                this.currentStopIndex++;
+                this.closeRemoveModal();
+                
+                if (this.currentStopIndex < this.stops.length) {
+                    this.renderRouteHome();
+                    this.renderStopsList();
+                    this.showScreen('screenDeliverySplit');
+                } else {
+                    this.showScreen('screenRouteHome');
+                }
+            },
+
+            selectOutcome: function(outcome, el) {
+                document.querySelectorAll('.outcome-option').forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+                this.selectedOutcome = outcome;
+                document.getElementById('confirmOutcomeBtn').disabled = false;
+            },
+
+            confirmOutcome: function() {
+                if (!this.selectedOutcome) return;
+                
+                this.completedStops.push(this.currentStopIndex);
+                this.currentStopIndex++;
+                this.selectedOutcome = null;
+                
+                if (this.currentStopIndex < this.stops.length) {
+                    this.renderRouteHome();
+                    this.renderStopsList();
+                    this.showScreen('screenDeliverySplit');
+                } else {
+                    this.showScreen('screenRouteHome');
+                }
+            },
+
+            backFromDelivery: function() {
+                this.selectedOutcome = null;
+                document.getElementById('confirmOutcomeBtn').disabled = true;
+                this.showScreen('screenDeliverySplit');
+            }
+        };
+
+        // Initialize on load
+        window.addEventListener('load', () => app.init());
+    </script>
+</body>
+</html>

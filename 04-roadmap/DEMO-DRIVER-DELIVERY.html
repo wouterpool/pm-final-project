@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RouteLogic Driver Delivery Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #2c2c2c;
+            line-height: 1.6;
+        }
+
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+            padding: 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Panel: Context */
+        .info-panel {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 20px;
+        }
+
+        .info-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .info-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .info-panel::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .demo-title {
+            font-size: 2em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .demo-subtitle {
+            font-size: 0.95em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .problem-statement {
+            background: #f8f8f8;
+            border-left: 4px solid #d1434d;
+            padding: 15px;
+            border-radius: 2px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .metric-card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 2px;
+        }
+
+        .metric-label {
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .metric-change {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 2px;
+            font-size: 0.9em;
+        }
+
+        .feature-item strong {
+            display: block;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .feature-item span {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .persona-card {
+            background: #1a1a1a;
+            color: white;
+            padding: 20px;
+            border-radius: 2px;
+            margin-bottom: 15px;
+        }
+
+        .persona-role {
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+
+        .persona-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .persona-detail {
+            font-size: 0.85em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .success-criteria {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 2px;
+            font-size: 0.85em;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .criteria-label {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        /* Right Panel: Phone Mockup */
+        .phone-container {
+            position: sticky;
+            top: 40px;
+            height: 844px;
+            border: 15px solid #1a1a1a;
+            border-radius: 50px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 28px;
+            background: #1a1a1a;
+            border-radius: 0 0 25px 25px;
+            z-index: 10;
+        }
+
+        .phone-status-bar {
+            background: #1a1a1a;
+            color: white;
+            height: 44px;
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75em;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .phone-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: white;
+        }
+
+        .phone-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .phone-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .phone-content::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 2px;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100%;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .route-header {
+            margin-bottom: 25px;
+        }
+
+        .route-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .route-info {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .stops-timeline {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            scroll-behavior: smooth;
+        }
+
+        .stop-card {
+            flex-shrink: 0;
+            width: 110px;
+            padding: 12px;
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-size: 0.75em;
+        }
+
+        .stop-card:hover {
+            border-color: #1a1a1a;
+        }
+
+        .stop-card.current {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .split-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            height: 100%;
+            font-size: 0.85em;
+        }
+
+        .map-section {
+            background: #e8e8e8;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .stops-list {
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stop-item {
+            padding: 12px;
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .stop-item.next {
+            background: white;
+            border: 2px solid #1a1a1a;
+        }
+
+        .stop-item-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 0.8em;
+            margin-bottom: 4px;
+        }
+
+        .stop-item-details {
+            font-size: 0.75em;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .stop-item-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.7em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .btn-remove {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-confirm {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .delivery-full {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .delivery-address {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .delivery-instructions {
+            background: #f8f8f8;
+            padding: 12px;
+            border-left: 3px solid #1a1a1a;
+            font-size: 0.8em;
+            line-height: 1.5;
+            border-radius: 2px;
+            max-width: 300px;
+        }
+
+        .outcome-label {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .outcome-label.failed {
+            color: #d1434d;
+        }
+
+        .outcome-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .outcome-btn {
+            padding: 10px;
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .outcome-btn:hover {
+            border-color: #1a1a1a;
+        }
+
+        .outcome-btn.selected {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .outcome-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 320px;
+            margin-top: 10px;
+        }
+
+        .outcome-actions button {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.75em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-next {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            z-index: 100;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-title {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+        }
+
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .modal-opt {
+            padding: 12px;
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .modal-opt:hover {
+            border-color: #1a1a1a;
+        }
+
+        .modal-opt.selected {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.75em;
+            font-weight: 600;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .modal-cancel {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-confirm {
+            background: #d1434d;
+            color: white;
+        }
+
+        .modal-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 1400px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                padding: 30px 20px;
+            }
+
+            .phone-container {
+                position: relative;
+                top: 0;
+                margin: 30px auto 0;
+                width: 390px;
+                height: 844px;
+            }
+
+            .info-panel {
+                padding-right: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .phone-container {
+                width: 100%;
+                max-width: 414px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Left Panel -->
+        <div class="info-panel">
+            <div class="demo-title">Driver Delivery Workflow</div>
+            <div class="demo-subtitle">End-to-end route management from route start to completion</div>
+
+            <!-- Problem -->
+            <div class="section">
+                <div class="section-title">The Problem</div>
+                <div class="problem-statement">
+                    <strong>45 seconds per stop.</strong> Drivers spend 45 seconds per delivery step (average 40 stops/day = 30+ minutes in-app). Context switching between route view, delivery confirmation, and reason selection creates friction and slows down completion time.
+                </div>
+            </div>
+
+            <!-- Impact Metrics -->
+            <div class="section">
+                <div class="section-title">Expected Impact Metrics</div>
+                <div class="metric-card">
+                    <div class="metric-label">Workflow Completion Rate</div>
+                    <div class="metric-value">45% → 75%</div>
+                    <div class="metric-change">+67% improvement in on-app delivery confirmation</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Avg Time per Stop</div>
+                    <div class="metric-value">45s → 20s</div>
+                    <div class="metric-change">-56% faster delivery steps</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Feature Adoption</div>
+                    <div class="metric-value">0% → 70%</div>
+                    <div class="metric-change">Pilot accounts adopt new flow</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Guardrail: In-App Usage</div>
+                    <div class="metric-value">>95%</div>
+                    <div class="metric-change">Must not drop below baseline or WhatsApp workarounds return</div>
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <div class="section">
+                <div class="section-title">Key Features in This Flow</div>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <strong>Route Home Screen</strong>
+                        <span>Horizontal scrolling card view of all 40 stops; current stop highlighted.</span>
+                    </div>
+                    <div class="feature-item">
+                        <strong>Split-View Delivery</strong>
+                        <span>50/50 layout: map + position top, upcoming stops list bottom with ETA & distance.</span>
+                    </div>
+                    <div class="feature-item">
+                        <strong>Remove Flow</strong>
+                        <span>Quick skip: reason selection → move to next stop, no confirmation needed.</span>
+                    </div>
+                    <div class="feature-item">
+                        <strong>Confirm Flow</strong>
+                        <span>Full-screen outcome picker: success vs. failed + categorical options (handed, left at door, etc.)</span>
+                    </div>
+                    <div class="feature-item">
+                        <strong>Low-Touch Handoff</strong>
+                        <span>After selection, auto-advance to next stop. No redundant screens.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persona -->
+            <div class="section">
+                <div class="section-title">Persona</div>
+                <div class="persona-card">
+                    <div class="persona-role">Role</div>
+                    <div class="persona-name">Alex (Delivery Driver)</div>
+                    <div class="persona-detail"><strong>Age:</strong> 32 | <strong>Experience:</strong> 4+ years</div>
+                    <div class="persona-detail"><strong>Primary Goal:</strong> Complete 40 stops on time, minimize in-app time per delivery.</div>
+                    <div class="persona-detail"><strong>Frustration:</strong> App context switching slows down workflow; switches to WhatsApp with coordinator for speed.</div>
+                    <div class="persona-detail"><strong>Success Metric:</strong> <strong>20 seconds per stop max;</strong> 70%+ on-time delivery.</div>
+                </div>
+            </div>
+
+            <!-- Success Criteria -->
+            <div class="section">
+                <div class="section-title">Success Criteria (Post-Pilot)</div>
+                <div class="success-criteria">
+                    <div class="criteria-label">✓ Workflow Completion</div>
+                    45% (current) → 70%+ (target). Drivers complete confirmations in-app.
+                </div>
+                <div class="success-criteria">
+                    <div class="criteria-label">✓ Time per Stop</div>
+                    45s (current) → <20s (target). Full flow: view stop → remove/confirm → outcome = <20s.
+                </div>
+                <div class="success-criteria">
+                    <div class="criteria-label">✓ WhatsApp Workaround</div>
+                    Currently 60% of drivers message coordinator for reassignment. Target: <10% reliance on WhatsApp.
+                </div>
+                <div class="success-criteria">
+                    <div class="criteria-label">✓ Guardrail: Accuracy</div>
+                    Delivery outcomes (handed, failed, etc.) must be >98% accurate for compliance.
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Phone Mockup -->
+        <div class="phone-container">
+            <div class="phone-status-bar">
+                <span>9:41</span>
+                <span>RouteLogic</span>
+                <span>📶 battery</span>
+            </div>
+
+            <div class="phone-content">
+                <!-- Screen 1: Route Home -->
+                <div class="screen active" id="screenHome">
+                    <div class="route-header">
+                        <div class="route-title">Your Route</div>
+                        <div class="route-info">12 / 40 completed · On time</div>
+                    </div>
+
+                    <div class="stops-timeline" id="timeline">
+                        <div class="stop-card current" onclick="app.goToDelivery(0)">
+                            <strong style="font-size: 0.9em;">Stop 1</strong>
+                            <div>Now</div>
+                        </div>
+                        <div class="stop-card" onclick="app.goToDelivery(1)">
+                            <strong style="font-size: 0.9em;">Stop 2</strong>
+                            <div>Next</div>
+                        </div>
+                        <div class="stop-card" onclick="app.goToDelivery(2)">
+                            <strong style="font-size: 0.9em;">Stop 3</strong>
+                        </div>
+                        <div class="stop-card" onclick="app.goToDelivery(3)">
+                            <strong style="font-size: 0.9em;">Stop 4</strong>
+                        </div>
+                        <div class="stop-card" onclick="app.goToDelivery(4)">
+                            <strong style="font-size: 0.9em;">Stop 5</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen 2: Split View -->
+                <div class="screen" id="screenSplit">
+                    <div class="split-view">
+                        <div class="map-section">
+                            <div>📍</div>
+                            <div style="font-size: 0.8em; margin-top: 10px;">Driver here</div>
+                            <div style="font-size: 0.7em; margin-top: 15px; opacity: 0.7;">↓ 2.3 mi</div>
+                            <div style="font-size: 0.75em; margin-top: 15px;">Customer</div>
+                        </div>
+
+                        <div class="stops-list">
+                            <div class="stop-item next">
+                                <div class="stop-item-title">2341 Oak Avenue</div>
+                                <div class="stop-item-details">Sarah Johnson • 1 pkg</div>
+                                <div class="stop-item-details">Distance: 2.3 mi</div>
+                                <div style="font-weight: 600; font-size: 0.8em; color: #1a1a1a; margin: 8px 0;">ETA: 3:15 PM</div>
+                                <div class="stop-item-actions">
+                                    <button class="btn-small btn-remove" onclick="app.openRemoveModal()">Remove</button>
+                                    <button class="btn-small btn-confirm" onclick="app.goToFull()">Confirm</button>
+                                </div>
+                            </div>
+
+                            <div class="stop-item">
+                                <div class="stop-item-title">5678 Pine Road</div>
+                                <div class="stop-item-details">Michael Chen • 3 pkg</div>
+                                <div class="stop-item-details">Distance: 4.1 mi</div>
+                                <div style="font-size: 0.8em; color: #666; margin-top: 6px;">ETA: 3:50 PM</div>
+                            </div>
+
+                            <div class="stop-item">
+                                <div class="stop-item-title">9012 Maple Lane</div>
+                                <div class="stop-item-details">Emma Wilson • 1 pkg</div>
+                                <div class="stop-item-details">Distance: 6.2 mi</div>
+                                <div style="font-size: 0.8em; color: #666; margin-top: 6px;">ETA: 4:20 PM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen 3: Full Delivery -->
+                <div class="screen" id="screenFull">
+                    <div class="delivery-full">
+                        <div>
+                            <div class="delivery-address">2341 Oak Avenue, Portland OR</div>
+                            <div style="font-size: 0.8em; color: #666; margin-top: 6px;">Sarah Johnson</div>
+                        </div>
+
+                        <div class="delivery-instructions">Leave at front door. Ring doorbell twice.</div>
+
+                        <div class="outcome-label">Delivery Status</div>
+
+                        <div class="outcome-options" id="outcomes">
+                            <button class="outcome-btn" onclick="app.selectOutcome(this, 'Handed to customer')">Handed to customer</button>
+                            <button class="outcome-btn" onclick="app.selectOutcome(this, 'Left at front door')">Left at front door</button>
+                            <button class="outcome-btn" onclick="app.selectOutcome(this, 'Left at neighbor')">Left at neighbor</button>
+                            <button class="outcome-btn" onclick="app.selectOutcome(this, 'Left at reception')">Left at reception</button>
+                        </div>
+
+                        <div class="outcome-actions">
+                            <button class="outcome-actions btn-back" onclick="app.backToSplit()">Back</button>
+                            <button class="outcome-actions btn-next" id="confirmBtn" onclick="app.confirmOutcome()" disabled>Confirm</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal: Remove Reason -->
+            <div class="modal" id="removeModal">
+                <div class="modal-title">Why skip this delivery?</div>
+                <div class="modal-options">
+                    <div class="modal-opt" onclick="app.selectReason(this, 'Address not found')">Address not found</div>
+                    <div class="modal-opt" onclick="app.selectReason(this, 'Customer not available')">Customer not available</div>
+                    <div class="modal-opt" onclick="app.selectReason(this, 'Traffic / Running late')">Traffic / Running late</div>
+                    <div class="modal-opt" onclick="app.selectReason(this, 'Vehicle issue')">Vehicle issue</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-cancel" onclick="app.closeRemoveModal()">Cancel</button>
+                    <button class="modal-confirm" id="removeConfirmBtn" onclick="app.confirmRemove()" disabled>Skip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            selectedReason: null,
+            selectedOutcome: null,
+
+            showScreen: function(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            },
+
+            goToDelivery: function(idx) {
+                this.showScreen('screenSplit');
+            },
+
+            openRemoveModal: function() {
+                document.getElementById('removeModal').classList.add('active');
+            },
+
+            closeRemoveModal: function() {
+                document.getElementById('removeModal').classList.remove('active');
+                this.selectedReason = null;
+                document.querySelectorAll('.modal-opt').forEach(o => o.classList.remove('selected'));
+                document.getElementById('removeConfirmBtn').disabled = true;
+            },
+
+            selectReason: function(el, reason) {
+                document.querySelectorAll('.modal-opt').forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+                this.selectedReason = reason;
+                document.getElementById('removeConfirmBtn').disabled = false;
+            },
+
+            confirmRemove: function() {
+                this.closeRemoveModal();
+                this.showScreen('screenHome');
+            },
+
+            goToFull: function() {
+                this.showScreen('screenFull');
+            },
+
+            backToSplit: function() {
+                document.querySelectorAll('.outcome-btn').forEach(o => o.classList.remove('selected'));
+                this.selectedOutcome = null;
+                document.getElementById('confirmBtn').disabled = true;
+                this.showScreen('screenSplit');
+            },
+
+            selectOutcome: function(el, outcome) {
+                document.querySelectorAll('.outcome-btn').forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+                this.selectedOutcome = outcome;
+                document.getElementById('confirmBtn').disabled = false;
+            },
+
+            confirmOutcome: function() {
+                this.showScreen('screenHome');
+                this.backToSplit();
+            }
+        };
+    </script>
+</body>
+</html>

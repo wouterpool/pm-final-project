@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RouteLogic Velocity Roadmap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #2c2c2c;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: #1a1a1a;
+            color: white;
+            padding: 50px 40px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header .tagline {
+            font-size: 1.05em;
+            color: #ccc;
+            margin-bottom: 35px;
+            font-weight: 400;
+        }
+
+        .anchors {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .anchor-item {
+            border-left: 3px solid #666;
+            padding-left: 20px;
+        }
+
+        .anchor-label {
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .anchor-value {
+            font-size: 0.95em;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #fff;
+        }
+
+        .north-star {
+            background: #2c2c2c;
+            color: white;
+            padding: 25px 40px;
+            margin: 40px 0;
+            border-left: 4px solid #d1434d;
+            font-size: 1em;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .north-star strong {
+            color: #d1434d;
+            font-weight: 600;
+        }
+
+        /* Content Wrapper */
+        .content {
+            padding: 0 40px 60px;
+        }
+
+        /* Timeline Columns */
+        .timeline-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .timeline-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .column-header {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #333;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.95em;
+        }
+
+        .column-subheader {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: -15px;
+            margin-bottom: 20px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Feature Card */
+        .feature-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            border-color: #999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-card.expanded {
+            border-color: #666;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .card-header:hover {
+            background: #fafafa;
+        }
+
+        .card-title {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #1a1a1a;
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .card-status {
+            font-size: 0.65em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 4px 8px;
+            border-radius: 2px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .status-build {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .status-next {
+            background: #333;
+            color: white;
+        }
+
+        .status-later {
+            background: #bbb;
+            color: white;
+        }
+
+        .card-body {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .feature-card.expanded .card-body {
+            max-height: 600px;
+        }
+
+        .card-content {
+            padding: 16px 18px;
+            border-top: 1px solid #eee;
+        }
+
+        .content-section {
+            margin-bottom: 14px;
+        }
+
+        .content-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .content-label {
+            font-size: 0.7em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .content-value {
+            font-size: 0.85em;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .outcome-highlight {
+            background: #f0f0f0;
+            padding: 10px;
+            border-left: 3px solid #d1434d;
+            margin-top: 8px;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .metric {
+            background: #f8f8f8;
+            padding: 10px;
+            border-radius: 2px;
+            font-size: 0.8em;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 4px;
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .expand-toggle {
+            font-size: 0.7em;
+            color: #999;
+            font-weight: 600;
+            margin-top: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: color 0.2s;
+        }
+
+        .feature-card:hover .expand-toggle {
+            color: #666;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a1a;
+            color: #aaa;
+            padding: 30px 40px;
+            margin-top: 60px;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .timeline-columns {
+                grid-template-columns: 1fr 1fr;
+                gap: 25px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 0 20px 40px;
+            }
+
+            .anchors {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .timeline-columns {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 25px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.4em;
+            }
+
+            .content {
+                padding: 0 15px 40px;
+            }
+
+            .anchors {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .anchor-item {
+                padding-left: 15px;
+            }
+
+            .timeline-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-list {
+                gap: 12px;
+            }
+
+            .card-header {
+                padding: 12px 14px;
+            }
+
+            .card-content {
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>RouteLogic Velocity</h1>
+            <div class="tagline">Reclaim operational simplicity · Restore frontline speed</div>
+
+            <div class="anchors">
+                <div class="anchor-item">
+                    <div class="anchor-label">Persona</div>
+                    <div class="anchor-value">Delivery Driver (40+ stops) + Coordinator</div>
+                </div>
+                <div class="anchor-item">
+                    <div class="anchor-label">Primary Metric</div>
+                    <div class="anchor-value">Workflow Completion >80%</div>
+                </div>
+                <div class="anchor-item">
+                    <div class="anchor-label">Moment of Misery</div>
+                    <div class="anchor-value">Coordinator 14.6 min compliance (69% abandon)</div>
+                </div>
+                <div class="anchor-item">
+                    <div class="anchor-label">Guardrails</div>
+                    <div class="anchor-value">Crash <1% · Enterprise 100% · POD >99%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- North Star -->
+            <div class="north-star">
+                <strong>North Star:</strong> Drivers and coordinators return to the app as system of record, completing >80% of workflows end-to-end without WhatsApp workarounds.
+            </div>
+
+            <!-- Timeline Columns -->
+            <div class="timeline-columns">
+                <!-- NOW Column -->
+                <div class="timeline-column">
+                    <div class="column-header">Now</div>
+                    <div class="column-subheader">2-week sprint</div>
+                    <div class="cards-list">
+                        <!-- Role-Based UI -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">Role-Based UI Separation</div>
+                                <div class="card-status status-build">Build</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">Hide manager-only features (Scheduling, Reporting) from driver view. Show coordinators only Dispatch + Compliance optimized. Managers see full suite.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Foundational. Drivers hate Scheduling (1.9/5) and Reporting (1.1/5) but love Dispatch (4.3/5). Must ship before B1 to work.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: Drivers see only Dispatch UI (5 taps → 2 taps). Workflow Completion baseline →45%. Session length increases from 8 min to 12 min avg.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">5</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">3</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B1 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">One-Click Compliance Checklist</div>
+                                <div class="card-status status-build">Build</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">Collapse 14.6-minute compliance step into smart pre-filled form with sensor-based auto-population.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Root cause of coordinator abandonment. 69% abandon at this step. Unblocking compliance unblocks entire driver adoption chain.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: Compliance time 14.6 min → 3 min. Coordinator workflow completion 31% → 70%. Workflow Completion 45% → 65%. Drivers stop using WhatsApp for compliance approvals.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">5</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">4</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEXT Column -->
+                <div class="timeline-column">
+                    <div class="column-header">Next</div>
+                    <div class="column-subheader">Weeks 3–6</div>
+                    <div class="cards-list">
+                        <!-- B3 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">Shift Handoff Wizard</div>
+                                <div class="card-status status-next">Next</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">Guided handoff flow that reduces reassignment friction. Keeps drivers in-app when route changes occur.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Secondary unblock: once compliance is fast (B1), handoff becomes the next friction point. Drivers need to receive reassignments in-app.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: Handoff time 11 min → 4 min. Drivers see reassignments in-app instead of text. Workflow Completion 65% → 78%.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">5</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">3</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B6 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">Driver Alert Notifications</div>
+                                <div class="card-status status-next">Next</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">Push alerts on route changes and compliance flags. Keeps drivers checking app for critical updates instead of waiting for text.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Habit reinforcement. Depends on B1+B3 (coordinators must actually send reassignments in-app first).</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: Driver re-engagement +35%. Session continuity (time between app closes) +45%. Workflow Completion 78% → 83%.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">4</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">2</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B9 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">Compliance Audit Trail Export</div>
+                                <div class="card-status status-next">Next</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">One-click PDF export of compliance audit trail for regulatory audits and customer support.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Quick win. Unblocks Legal/CS requests without distracting core team. Use spare engineering capacity.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: CS support time for audit requests -70%. Legal approval cycle 7 days → 1 day. No impact on Workflow Completion (guardrail: must remain >80%).</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">2</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">1</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LATER Column -->
+                <div class="timeline-column">
+                    <div class="column-header">Later</div>
+                    <div class="column-subheader">Weeks 7–12+</div>
+                    <div class="cards-list">
+                        <!-- B5 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">Step Progress Indicator</div>
+                                <div class="card-status status-later">Later</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">Visual indicator showing user progress through dispatch workflow (Receiving → Compliance → Marked → Handed Off).</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Reduces user confusion about next action. Diagnostic signal for where drivers abandon workflow. Quick win post-B1/B3.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: User confusion (support tickets) -50%. Session abandonment rate -15%. Workflow Completion 83% → 85%.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">3</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">1</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B10 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">In-App Coordinator Training</div>
+                                <div class="card-status status-later">Later</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">Guided onboarding flow for new Coordinators. Contextual tips on each screen based on role.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Valid but secondary to core workflow stability. Teach a stable UX post-B1+B3+B6. Use for onboarding pilot new coordinators.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: Coordinator onboarding time -50% (3 days → 1.5 days). First-month adoption >85%. New account activation time -40%.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">3</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">2</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B2 -->
+                        <div class="feature-card">
+                            <div class="card-header">
+                                <div class="card-title">Smart Daily Report Auto-Fill</div>
+                                <div class="card-status status-later">Later</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-content">
+                                    <div class="content-section">
+                                        <div class="content-label">What</div>
+                                        <div class="content-value">AI auto-populates daily report from delivery data; managers review & submit in one click.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Why</div>
+                                        <div class="content-value">Manager-centric, not frontline. Does not move Workflow Completion. Revisit after core pilot succeeds.</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="content-label">Outcome</div>
+                                        <div class="outcome-highlight">When successful: Manager reporting time -60%. Does not impact Workflow Completion (guardrail: must remain >80%).</div>
+                                    </div>
+                                    <div class="content-section">
+                                        <div class="metrics">
+                                            <div class="metric">
+                                                <div class="metric-label">Value</div>
+                                                <div class="metric-value">1</div>
+                                            </div>
+                                            <div class="metric">
+                                                <div class="metric-label">Effort</div>
+                                                <div class="metric-value">3</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">Click to collapse</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            RouteLogic Velocity · 90-Day Pilot · Team: 2 engineers + 1 designer + 1 CS lead · 3 pilot accounts · Week 2 gate: Workflow Completion >50% · Week 6 gate: >70% · Week 12 gate: >80%
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach(card => {
+                const header = card.querySelector('.card-header');
+                header.addEventListener('click', function() {
+                    card.classList.toggle('expanded');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
